@@ -1,0 +1,7 @@
+streamlit
+yfinance
+pandas
+python-dotenv
+google-generativeai
+beautifulsoup4
+lxml
