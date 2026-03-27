@@ -140,28 +140,27 @@ if generate_btn:
                     except Exception as e:
                         market_details.append(f"- {name}: 데이터 수집 불가")
 
-                # 특징주 (Top Gainers / Losers) 데이터 수집
+                # 특징주 (사용자 지정 빅테크 종목) 데이터 수집
                 try:
-                    import urllib.request
-                    import pandas as pd
+                    target_stocks = ["TSLA", "PLTR", "NVDA", "AAPL", "MU", "AMD"]
+                    stock_details = []
                     
-                    req_g = urllib.request.Request('https://finance.yahoo.com/gainers', headers={'User-Agent': 'Mozilla/5.0'})
-                    g_df = pd.read_html(urllib.request.urlopen(req_g).read())[0].head(5)
-                    g_list = []
-                    for _, row in g_df.iterrows():
-                        pct = row.get('% Change', '+0%')
-                        g_list.append(f"{row.get('Symbol', '')}({pct})")
-                    g_str = ", ".join(g_list)
-                    
-                    req_l = urllib.request.Request('https://finance.yahoo.com/losers', headers={'User-Agent': 'Mozilla/5.0'})
-                    l_df = pd.read_html(urllib.request.urlopen(req_l).read())[0].head(5)
-                    l_list = []
-                    for _, row in l_df.iterrows():
-                        pct = row.get('% Change', '-0%')
-                        l_list.append(f"{row.get('Symbol', '')}({pct})")
-                    l_str = ", ".join(l_list)
-                    
-                    top_movers = f"\n\n[특징주 (전일 변동폭 Top 5)]\n- 상승: {g_str}\n- 하락: {l_str}"
+                    for ticker in target_stocks:
+                        try:
+                            t = yf.Ticker(ticker)
+                            hist = t.history(period="2d")
+                            if len(hist) >= 2:
+                                prev_close = hist['Close'].iloc[0]
+                                curr_price = hist['Close'].iloc[1]
+                                change_percent = ((curr_price - prev_close) / prev_close) * 100
+                                stock_details.append(f"{ticker}({change_percent:+.2f}%)")
+                            else:
+                                stock_details.append(f"{ticker}(데이터 부족)")
+                        except Exception:
+                            stock_details.append(f"{ticker}(오류)")
+                            
+                    stock_str = ", ".join(stock_details)
+                    top_movers = f"\n\n[주요 기술주 등락률]\n- {stock_str}"
                 except Exception as e:
                     top_movers = f"\n\n[특징주 - 수집 실패]"
 
@@ -268,7 +267,7 @@ if generate_btn:
 * 강세 섹터:
 * 약세 섹터:
 * 특징적인 테마 (AI, 반도체, 에너지 등):
-* 특징주 : 전일 변동폭이 큰(상승 및 하락) 5개 종목을 종목명(전일대비변동%)으로 기재
+* 특징주 : TSLA, PLTR, NVDA, AAPL, MU, AMD 종목들의 (등락률%) 기재
 
 **[5] 👀 What Matters Next**
 (전일자 주요 경제지표, 연준 관련 이벤트, 기업 이벤트 등 전일 일어났던 핵심 이벤트 팩트를 기재하고, 오늘/향후 체크포인트를 요약해주세요)
